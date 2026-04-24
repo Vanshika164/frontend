@@ -21,8 +21,10 @@ import {
 import { useEmotion, EmotionProvider } from "@/context/EmotionContext";
 import { getChatApiUrl } from "@/lib/api";
 import type { EmotionType } from "@/types/emotion";
+import { LogoMark } from "@/components/ui/logo-mark";
 import EmotionTheme from "./EmotionTheme";
 import EmotionBadge from "./EmotionBadge";
+import BackendStatus from "./BackendStatus";
 import ChatUI from "./ChatUI";
 
 function ChatRuntimeSetup() {
@@ -151,22 +153,14 @@ function ChatRuntimeSetup() {
             <div className="chat-header-inner">
               <div className="chat-logo">
                 <div className="chat-logo-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" fill="url(#logo-gradient)" opacity="0.15"/>
-                    <path d="M8 14C8 14 9.5 16 12 16C14.5 16 16 14 16 14" stroke="url(#logo-gradient)" strokeWidth="1.5" strokeLinecap="round"/>
-                    <circle cx="9" cy="10" r="1.25" fill="url(#logo-gradient)"/>
-                    <circle cx="15" cy="10" r="1.25" fill="url(#logo-gradient)"/>
-                    <defs>
-                      <linearGradient id="logo-gradient" x1="2" y1="2" x2="22" y2="22">
-                        <stop stopColor="var(--accent-color, #6366f1)"/>
-                        <stop offset="1" stopColor="var(--accent-color, #a855f7)"/>
-                      </linearGradient>
-                    </defs>
-                  </svg>
+                  <LogoMark size={24} />
                 </div>
                 <h1 className="chat-title">EmoChat</h1>
               </div>
-              <EmotionBadge />
+              <div className="chat-header-right">
+                <BackendStatus />
+                <EmotionBadge />
+              </div>
             </div>
           </header>
 
