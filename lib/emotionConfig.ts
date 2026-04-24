@@ -9,6 +9,7 @@ import type { EmotionType } from "@/types/emotion";
 export interface EmotionConfig {
   label: string;
   color: string;         // Primary accent color
+  gradientEnd: string;  // second stop for svgs and gradients
   bgColor: string;       // Light background tint
   badgeColor: string;    // Badge background
   textColor: string;     // Text on badge
@@ -21,6 +22,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   joy: {
     label: "Joy",
     color: "#f59e0b",
+    gradientEnd: "#fbbf24",
     bgColor: "rgba(245, 158, 11, 0.08)",
     badgeColor: "rgba(245, 158, 11, 0.15)",
     textColor: "#d97706",
@@ -31,6 +33,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   sadness: {
     label: "Sadness",
     color: "#6366f1",
+    gradientEnd: "#818cf8",
     bgColor: "rgba(99, 102, 241, 0.08)",
     badgeColor: "rgba(99, 102, 241, 0.15)",
     textColor: "#4f46e5",
@@ -41,6 +44,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   anger: {
     label: "Anger",
     color: "#f43f5e",
+    gradientEnd: "#fb7185",
     bgColor: "rgba(244, 63, 94, 0.08)",
     badgeColor: "rgba(244, 63, 94, 0.15)",
     textColor: "#e11d48",
@@ -51,6 +55,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   fear: {
     label: "Fear",
     color: "#a855f7",
+    gradientEnd: "#c084fc",
     bgColor: "rgba(168, 85, 247, 0.08)",
     badgeColor: "rgba(168, 85, 247, 0.15)",
     textColor: "#9333ea",
@@ -61,6 +66,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   surprise: {
     label: "Surprise",
     color: "#06b6d4",
+    gradientEnd: "#22d3ee",
     bgColor: "rgba(6, 182, 212, 0.08)",
     badgeColor: "rgba(6, 182, 212, 0.15)",
     textColor: "#0891b2",
@@ -71,6 +77,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   disgust: {
     label: "Disgust",
     color: "#84cc16",
+    gradientEnd: "#a3e635",
     bgColor: "rgba(132, 204, 22, 0.08)",
     badgeColor: "rgba(132, 204, 22, 0.15)",
     textColor: "#65a30d",
@@ -81,6 +88,7 @@ export const emotionConfig: Record<EmotionType, EmotionConfig> = {
   neutral: {
     label: "Neutral",
     color: "#64748b",
+    gradientEnd: "#94a3b8",
     bgColor: "rgba(100, 116, 139, 0.08)",
     badgeColor: "rgba(100, 116, 139, 0.15)",
     textColor: "#475569",

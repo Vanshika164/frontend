@@ -1,153 +1,187 @@
 "use client";
 
-/**
- * ChatUI — The actual chat thread UI using assistant-ui primitive components.
- * Built with ThreadPrimitive, ComposerPrimitive, MessagePrimitive.
- */
-
 import React from "react";
 import {
   ThreadPrimitive,
   ComposerPrimitive,
   MessagePrimitive,
   useMessage,
+  useThread,
+  useThreadRuntime,
 } from "@assistant-ui/react";
 import { MarkdownTextPrimitive } from "@assistant-ui/react-markdown";
-import { Send } from "lucide-react";
+import { ArrowLeft, Send } from "lucide-react";
 import { emotionConfig } from "@/lib/emotionConfig";
+import { useEmotion } from "@/context/EmotionContext";
+import { cn } from "@/lib/utils";
 import EmotionIcon from "@/components/ui/EmotionIcon";
+import { buttonVariants } from "@/components/ui/button";
+import { WelcomeLanding } from "./WelcomeLanding";
 import type { EmotionType } from "@/types/emotion";
 
-export default function ChatUI() {  return (
-    <ThreadPrimitive.Root className="aui-thread-root">
-      <ThreadPrimitive.Viewport className="aui-thread-viewport">
-        <ThreadPrimitive.Empty>
-          <div className="thread-welcome">
-            <div className="welcome-icon">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" fill="url(#welcome-gradient)" opacity="0.15"/>
-                <path d="M8 14C8 14 9.5 16 12 16C14.5 16 16 14 16 14" stroke="url(#welcome-gradient)" strokeWidth="1.5" strokeLinecap="round"/>
-                <circle cx="9" cy="10" r="1.25" fill="url(#welcome-gradient)"/>
-                <circle cx="15" cy="10" r="1.25" fill="url(#welcome-gradient)"/>
-                <defs>
-                  <linearGradient id="welcome-gradient" x1="2" y1="2" x2="22" y2="22">
-                    <stop stopColor="#6366f1"/>
-                    <stop offset="1" stopColor="#a855f7"/>
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
-            <h2 className="welcome-title">Welcome to EmoChat</h2>
-            <p className="welcome-message">
-              I&apos;m an emotionally intelligent AI. Tell me how you&apos;re feeling,
-              ask me anything, or just chat. I&apos;ll adapt my responses to match
-              your emotional tone.
-            </p>
-            <div className="welcome-suggestions">
-              <ThreadPrimitive.Suggestion prompt="I'm feeling great today!" className="suggestion-chip" method="append">
-                I'm feeling great today!
-              </ThreadPrimitive.Suggestion>
-              <ThreadPrimitive.Suggestion prompt="I need someone to talk to..." className="suggestion-chip" method="append">
-                I need someone to talk to...
-              </ThreadPrimitive.Suggestion>
-              <ThreadPrimitive.Suggestion prompt="I'm feeling really stressed" className="suggestion-chip" method="append">
-                I'm feeling really stressed
-              </ThreadPrimitive.Suggestion>
-              <ThreadPrimitive.Suggestion prompt="Let's brainstorm some ideas" className="suggestion-chip" method="append">
-                Let's brainstorm some ideas
-              </ThreadPrimitive.Suggestion>
-              <ThreadPrimitive.Suggestion prompt="Tell me a funny joke" className="suggestion-chip" method="append">
-                Tell me a funny joke
-              </ThreadPrimitive.Suggestion>
-            </div>
-          </div>
-        </ThreadPrimitive.Empty>
+function ThreadChrome({ children }: { children: React.ReactNode }) {
+  const phase = useThread((s) => s.messages.length > 0) ? "chat" : "welcome";
+  return (
+    <div className="thread-chrome" data-phase={phase}>
+      <div className="thread-chrome__mesh" aria-hidden />
+      <div className="thread-chrome__glow" aria-hidden />
+      <div className="thread-chrome__blobs" aria-hidden>
+        <span className="thread-chrome__blob thread-chrome__blob--a" />
+        <span className="thread-chrome__blob thread-chrome__blob--b" />
+        <span className="thread-chrome__blob thread-chrome__blob--c" />
+      </div>
+      <span className="thread-ambient" aria-hidden />
+      {children}
+    </div>
+  );
+}
 
-        <ThreadPrimitive.Messages
-          components={{
-            UserMessage: UserMessage,
-            AssistantMessage: AssistantMessage,
-          }}
-        />
-      </ThreadPrimitive.Viewport>
+function ChatComposer() {
+  const hasMessages = useThread((s) => s.messages.length > 0);
+  const threadRuntime = useThreadRuntime();
+  const { reset: resetEmotion } = useEmotion();
 
-      <div className="composer-wrapper">
+  const backToHome = () => {
+    threadRuntime.cancelRun();
+    threadRuntime.reset();
+    resetEmotion();
+  };
+
+  return (
+    <div className="composer-wrapper">
+      <span className="composer-orb" aria-hidden />
+      <div className="composer-inner">
         <ComposerPrimitive.Root className="aui-composer-root">
+          {hasMessages && (
+            <button
+              type="button"
+              className="composer-back"
+              onClick={backToHome}
+              aria-label="back to home"
+            >
+              <ArrowLeft size={20} strokeWidth={1.75} aria-hidden />
+            </button>
+          )}
           <ComposerPrimitive.Input
-            placeholder="Type your message..."
+            placeholder="message — shift+enter for newline"
             className="aui-composer-input"
             id="chat-composer-input"
           />
-          <ComposerPrimitive.Send className="aui-composer-send" id="chat-send-button">
+          <ComposerPrimitive.Send
+            className={cn(
+              buttonVariants({ variant: "default", size: "icon" }),
+              "aui-composer-send shadow-md"
+            )}
+            id="chat-send-button"
+            aria-label="send message"
+          >
             <Send size={18} />
           </ComposerPrimitive.Send>
         </ComposerPrimitive.Root>
       </div>
+    </div>
+  );
+}
+
+export default function ChatUI() {
+  return (
+    <ThreadPrimitive.Root className="aui-thread-root">
+      <ThreadChrome>
+        <ThreadPrimitive.Viewport className="aui-thread-viewport">
+          <ThreadPrimitive.Empty>
+            <div className="thread-welcome">
+              <WelcomeLanding />
+            </div>
+          </ThreadPrimitive.Empty>
+
+          <ThreadPrimitive.Messages
+            components={{
+              UserMessage: UserMessage,
+              AssistantMessage: AssistantMessage,
+            }}
+          />
+        </ThreadPrimitive.Viewport>
+
+        <ChatComposer />
+      </ThreadChrome>
     </ThreadPrimitive.Root>
   );
 }
 
-/** User message component */
 function UserMessage() {
   return (
     <MessagePrimitive.Root className="aui-user-message-root">
-      <div className="aui-user-message-content">
-        <MessagePrimitive.Content
-          components={{
-            Text: ({ text }) => <p>{text}</p>,
-          }}
-        />
+      <div className="message-row message-row--user">
+        <span className="message-role">you</span>
+        <div className="aui-user-message-content">
+          <MessagePrimitive.Content
+            components={{
+              Text: ({ text }) => <p>{text}</p>,
+            }}
+          />
+        </div>
       </div>
     </MessagePrimitive.Root>
   );
 }
 
-/** Markdown text wrapper — MarkdownTextPrimitive reads from context, not props */
 function MarkdownText() {
   return <MarkdownTextPrimitive />;
 }
 
-/** Assistant message component with markdown rendering */
 function AssistantMessage() {
-  const customMetadata = useMessage((m) => m.metadata?.custom) as { emotion?: EmotionType; confidence?: number } | undefined;
+  const customMetadata = useMessage((m) => m.metadata?.custom) as
+    | { emotion?: EmotionType; confidence?: number }
+    | undefined;
   const isRunning = useMessage((m) => m.status?.type === "running");
   const hasNoContent = useMessage((m) => {
     if (!m.content || m.content.length === 0) return true;
-    const textParts = m.content.filter(p => p.type === "text");
-    return textParts.every(p => !p.text.trim());
+    const textParts = m.content.filter((p) => p.type === "text");
+    return textParts.every((p) => !p.text.trim());
   });
-  
+
   const emotion = customMetadata?.emotion;
   const config = emotion ? emotionConfig[emotion] : null;
+  const showEmotionAccent = Boolean(emotion && config && !hasNoContent);
 
   return (
     <MessagePrimitive.Root className="aui-assistant-message-root">
-      <div className="aui-assistant-message-content">
-        {isRunning && hasNoContent && config ? (
-          <div className="emotion-typing-indicator" style={{ color: config.color }}>
-            {config.typingText} <span className="dots">...</span>
-          </div>
-        ) : (
-          <MessagePrimitive.Content
-            components={{
-              Text: MarkdownText,
-            }}
-          />
-        )}
-        
-        {emotion && config && !hasNoContent && (
-          <div
-            className="message-emotion-chip"
-            style={{
-              backgroundColor: config.badgeColor,
-              borderColor: config.color,
-              color: config.textColor,
-            }}
-          >
-            <EmotionIcon emotion={emotion} size={12} color={config.color} />
-            <span>{config.label}</span>
-          </div>
-        )}
+      <div className="message-row message-row--assistant">
+        <span className="message-role">emo</span>
+        <div
+          className={cn("aui-assistant-message-content", showEmotionAccent && "is-emotion-tagged")}
+          style={
+            showEmotionAccent && config
+              ? ({ "--msg-accent": config.color } as React.CSSProperties)
+              : undefined
+          }
+        >
+          {isRunning && hasNoContent && config ? (
+            <div className="emotion-typing-indicator" style={{ color: config.color }}>
+              {config.typingText} <span className="dots">...</span>
+            </div>
+          ) : (
+            <MessagePrimitive.Content
+              components={{
+                Text: MarkdownText,
+              }}
+            />
+          )}
+
+          {emotion && config && !hasNoContent && (
+            <div
+              className="message-emotion-chip"
+              style={{
+                backgroundColor: config.badgeColor,
+                borderColor: config.color,
+                color: config.textColor,
+              }}
+            >
+              <EmotionIcon emotion={emotion} size={12} color={config.color} />
+              <span>{config.label}</span>
+            </div>
+          )}
+        </div>
       </div>
     </MessagePrimitive.Root>
   );

@@ -23,6 +23,7 @@ export default function EmotionTheme({ children }: EmotionThemeProps) {
     () =>
       ({
         "--accent-color": config.color,
+        "--accent-color-end": config.gradientEnd,
         "--accent-bg": config.bgColor,
         "--badge-color": config.badgeColor,
         "--accent-gradient": config.gradient,
